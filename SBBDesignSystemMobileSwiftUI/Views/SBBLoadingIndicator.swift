@@ -105,7 +105,10 @@ public struct SBBLoadingIndicator: View {
                     .offset(x: isAnimating ? rectangleOffsets[index] : rectangleOffsets[index + 1])
                     // Scoped to this rectangle: a `withAnimation(.repeatForever)` would leak into other
                     // changes in the same update (e.g. a parent's transition) and make them loop forever.
-                    .animation(.linear(duration: animationDuration).repeatForever(autoreverses: false), value: isAnimating)
+                    .animation(
+                        isAnimating ? .linear(duration: animationDuration).repeatForever(autoreverses: false) : nil,
+                        value: isAnimating
+                    )
             }
         }
         .onAppear {
