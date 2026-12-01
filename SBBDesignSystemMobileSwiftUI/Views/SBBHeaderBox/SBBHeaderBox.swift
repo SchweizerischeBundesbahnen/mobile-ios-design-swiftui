@@ -493,7 +493,10 @@ public struct SBBHeaderBox<Content: View, AdditionalContent: View, CollapsibleCo
                     )
                     .frame(width: 64, height: 2)
                     .offset(x: isLoadingBarAnimating ? geometry.size.width : 0, y: geometry.size.height / 2)
-                    .animation(.linear(duration: 1).repeatForever(autoreverses: false), value: isLoadingBarAnimating)
+                    .animation(
+                        isLoadingBarAnimating ? .linear(duration: 1).repeatForever(autoreverses: false) : nil,
+                        value: isLoadingBarAnimating
+                    )
                     .onAppear {
                         isLoadingBarAnimating = true
                     }
