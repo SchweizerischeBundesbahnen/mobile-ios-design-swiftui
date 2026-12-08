@@ -13,7 +13,7 @@ public struct SBBOnboardingWrapperCardView<Content: View>: View {
     private let buttonAction: (() -> Void)?
     private let size: CGSize?
     private let canBeTried: Bool
-    private let onNext: () -> Void
+    private let onNext: (() -> Void)?
     @Binding private var showTrySheet: Bool
     
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -41,7 +41,11 @@ public struct SBBOnboardingWrapperCardView<Content: View>: View {
         self.scrollViewHeight = size?.width != nil ? size!.height - 54 - 16 : nil
     }
     
-    public init(image: Image, title: Text, size: CGSize? = nil, buttonLabel: LocalizedStringKey? = nil, buttonAction: (() -> Void)? = nil, onNext: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+    /// - Parameters:
+    ///   - buttonLabel: The label of the primary button.
+    ///   - buttonAction: The action of the primary button.
+    ///   - onNext: The action of the "next" button. If `nil`, the "next" button is not shown and the primary button is the only one.
+    public init(image: Image, title: Text, size: CGSize? = nil, buttonLabel: LocalizedStringKey? = nil, buttonAction: (() -> Void)? = nil, onNext: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
         self.image = image
         self.title = title
         self.content = content()
@@ -77,7 +81,7 @@ public struct SBBOnboardingWrapperCardView<Content: View>: View {
     private var nextButton: some View {
         Button(action: {
             withAnimation {
-                onNext()
+                onNext?()
             }
             UIAccessibility.post(notification: .screenChanged, argument: nil)   // reset voiceover focus (to the current card)
         }) {
@@ -152,9 +156,11 @@ public struct SBBOnboardingWrapperCardView<Content: View>: View {
                                 }) {
                                     Text(buttonLabel)
                                 }
-                                .buttonStyle(SBBPrimaryButtonStyle(sizeToFit: !sizeCategory.isAccessibilityCategory && self.horizontalSizeClass == .compact && self.verticalSizeClass == .regular))
+                                .buttonStyle(SBBPrimaryButtonStyle(sizeToFit: onNext != nil && !sizeCategory.isAccessibilityCategory && self.horizontalSizeClass == .compact && self.verticalSizeClass == .regular))
                             }
-                            nextButton
+                            if onNext != nil {
+                                nextButton
+                            }
                         }
                         .padding(.bottom, 16)
                     } else {
@@ -170,9 +176,11 @@ public struct SBBOnboardingWrapperCardView<Content: View>: View {
                                 }) {
                                     Text(buttonLabel)
                                 }
-                                .buttonStyle(SBBPrimaryButtonStyle(sizeToFit: !sizeCategory.isAccessibilityCategory && self.horizontalSizeClass == .compact && self.verticalSizeClass == .regular))
+                                .buttonStyle(SBBPrimaryButtonStyle(sizeToFit: onNext != nil && !sizeCategory.isAccessibilityCategory && self.horizontalSizeClass == .compact && self.verticalSizeClass == .regular))
                             }
-                            nextButton
+                            if onNext != nil {
+                                nextButton
+                            }
                         }
                         .padding(.bottom, 16)
                     }
@@ -223,8 +231,19 @@ public struct SBBOnboardingWrapperCardView<Content: View>: View {
                     VStack(spacing: 16) {
                         if canBeTried {
                             tryButton
+                        } else if let buttonLabel {
+                            Button(action: {
+                                if let buttonAction {
+                                    buttonAction()
+                                }
+                            }) {
+                                Text(buttonLabel)
+                            }
+                            .buttonStyle(SBBPrimaryButtonStyle(sizeToFit: false))
                         }
-                        nextButton
+                        if onNext != nil {
+                            nextButton
+                        }
                     }
                     .padding(.horizontal, 24)
                     .padding(.trailing, 24)
@@ -256,6 +275,12 @@ public struct SBBOnboardingWrapperCardView<Content: View>: View {
 
 #Preview("Without try function") {
     SBBOnboardingWrapperCardView(image: Image("Onboarding_Card1"), title: Text("Title"), onNext: { }) {
+        Text("This is the content of the card")
+    }
+}
+
+#Preview("With button, without next") {
+    SBBOnboardingWrapperCardView(image: Image("Onboarding_Card1"), title: Text("Title"), buttonLabel: "Button", buttonAction: { }) {
         Text("This is the content of the card")
     }
 }
