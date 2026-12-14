@@ -48,6 +48,9 @@ struct PromotionBoxDemo: View {
                     }
                 }
                 
+                SBBPromotionBox(title: Text("Title"), text: Text("Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque vulputate massa ut ex fringilla, vel rutrum nulla pretium. Vivamus auctor ex sed nunc maximus."), isPresented: .constant(true), onClick: {
+                    self.showAlert = true
+                }, hideClose: true)
                 Spacer()
             }
         }

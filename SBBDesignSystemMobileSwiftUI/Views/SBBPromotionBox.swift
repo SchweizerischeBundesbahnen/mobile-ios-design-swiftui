@@ -32,6 +32,7 @@ public struct SBBPromotionBox: View {
     let onClick: (()->())?
     var closeAccessibility: String = "close note".localized
     var clickAccessibility: String = "more info".localized
+    let hideClose: Bool
     
     @Binding var isPresented: Bool
     @State var newSize: CGSize = .zero
@@ -49,13 +50,15 @@ public struct SBBPromotionBox: View {
         - onClick: An action to be performed on click.
         -  closeAccessibility: The accessibility label to announce the close action. Default: "close".
         -  clickAccessibility: The accessibility label to announce the button action. Default: "more information".
+        -  hideClose: Hides the close button (and its VoiceOver action), for a promotion box that cannot be dismissed. Default: false.
      */
-    public init(newIn: String? = nil, title: Text, text: Text, isPresented: Binding<Bool>, onClick: (() ->())? = nil, closeAccessibility: String? = nil, clickAccessibility: String? = nil) {
+    public init(newIn: String? = nil, title: Text, text: Text, isPresented: Binding<Bool>, onClick: (() ->())? = nil, closeAccessibility: String? = nil, clickAccessibility: String? = nil, hideClose: Bool = false) {
         self.newIn = newIn
         self.title = title
         self.text = text
         self._isPresented = isPresented
         self.onClick = onClick
+        self.hideClose = hideClose
         if let closeAccessibility = closeAccessibility {
             self.closeAccessibility = closeAccessibility
         }
@@ -74,12 +77,14 @@ public struct SBBPromotionBox: View {
                 .bold()
                 .sbbFont(.medium_light)
             Spacer()
-            Button(action: {
-                self.isPresented = false
-            }
-            ) {
-                Image(sbbIcon: sizeCategory.isAccessibilityCategory ? .cross_medium : .cross_small)
-                    .foregroundColor(Color.sbbColor(.textBlack))
+            if !hideClose {
+                Button(action: {
+                    self.isPresented = false
+                }
+                ) {
+                    Image(sbbIcon: sizeCategory.isAccessibilityCategory ? .cross_medium : .cross_small)
+                        .foregroundColor(Color.sbbColor(.textBlack))
+                }
             }
         }
     }
@@ -141,27 +146,31 @@ public struct SBBPromotionBox: View {
                                     .accessibility(label: Text("\(newIn == nil ? "new".localized : (String.localizedStringWithFormat(NSLocalizedString("new in %@", tableName: nil, bundle: Helper.bundle, value: "", comment: ""), newIn!))) . ") + title + Text(" ") + text + Text(". \(clickAccessibility.localized)"))
                                     .accessibility(sortPriority: 1)
                                 
-                                HStack {
-                                    Spacer()
-                                    Rectangle()
-                                        .fill(Color.clear)
-                                        .frame(width: iconSize, height: iconSize)
-                                        .accessibilityElement(children: .combine)
-                                        .accessibilityAddTraits(.isButton)
-                                        .accessibilityAction {
-                                            self.isPresented = false
-                                        }
-                                        .accessibility(label: Text(closeAccessibility.localized))
+                                if !hideClose {
+                                    HStack {
+                                        Spacer()
+                                        Rectangle()
+                                            .fill(Color.clear)
+                                            .frame(width: iconSize, height: iconSize)
+                                            .accessibilityElement(children: .combine)
+                                            .accessibilityAddTraits(.isButton)
+                                            .accessibilityAction {
+                                                self.isPresented = false
+                                            }
+                                            .accessibility(label: Text(closeAccessibility.localized))
+                                    }
                                 }
                             }
                             .accessibilityElement(children: .contain)
                         } else {
                             contentView
                                 .accessibilityElement(children: .combine)
-                                .accessibility(label: Text("\(newIn == nil ? "new".localized : (String.localizedStringWithFormat(NSLocalizedString("new in %@", tableName: nil, bundle: Helper.bundle, value: "", comment: ""), newIn!))) . ") + title + Text(" ") + text + Text(" \(closeAccessibility.localized)"))
-                                .accessibilityAddTraits(.isButton)
+                                .accessibility(label: Text("\(newIn == nil ? "new".localized : (String.localizedStringWithFormat(NSLocalizedString("new in %@", tableName: nil, bundle: Helper.bundle, value: "", comment: ""), newIn!))) . ") + title + Text(" ") + text + Text(hideClose ? "" : " \(closeAccessibility.localized)"))
+                                .accessibilityAddTraits(hideClose ? [] : .isButton)
                                 .accessibilityAction {
-                                    self.isPresented = false
+                                    if !hideClose {
+                                        self.isPresented = false
+                                    }
                                 }
                         }
                     }
